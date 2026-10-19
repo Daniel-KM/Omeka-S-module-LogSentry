@@ -6,14 +6,15 @@ Log Sentry (module for Omeka S)
 > than the previous repository.__
 
 [Log Sentry] is a module for [Omeka S] that allows to log errors and exceptions
-via the third party monitoring service [Sentry]. It allows to log end user
-errors and to profile and to trace exceptions, allowing to find issues hard to
-reproduce quicker.
+via the third party monitoring service [Sentry], that is an open source project.
+It allows to log end user errors and to profile and to trace exceptions,
+allowing to find issues hard to reproduce quicker.
 
 It can be used with or without module [Log].
 
 **Warning**: the free Sentry subscription plan is limited to 5000 errors or
-exceptions by month.
+exceptions by month. There is no limit when Sentry is installed on your own
+server (see [Sentry server and license](#sentry-server-and-license)).
 
 
 Installation
@@ -21,6 +22,8 @@ Installation
 
 The server should run php 8.0 or later. Php 7.4, the minimum version of Omeka S
 v4, is not supported. Note that it can break some modules that require php 7.4.
+
+This module requires the module [Common], that should be installed first.
 
 See general end user documentation for [installing a module].
 
@@ -45,54 +48,60 @@ of Omeka: `rm -rf vendor && composer install --no-dev`.
 Config
 ------
 
-To use it, you need a server running php 8.0 or more and to add some keys in the
-file `config/local.config.php` at the root of Omeka. Only the `dsn` is required:
+The configuration is done in the config page of the module in the admin board
+(Modules > Log Sentry > Configure). Only the dsn is required:
 
-- fill key `['sentry']['options']['dsn']` with dsn, that is a url provided by
-  Sentry in your account and used for authentication and logging.
-- optionally, to monitor the front-end with javascript, set the key `['sentry']['javascript']['inject_script']`
-  as `true` and fill the key `['sentry']['javascript']['options']['dsn']` with
-  the dsn or another one.
-- set any other specific config for Sentry as you need for proxy, error
-  handling, error rate, hooks, tracing, environment production/development,
-  version, filters, etc: see the [documentation about the configuration].
+- Sentry dsn: the url provided by Sentry in your account, used to authenticate
+  and log. It is stored encrypted.
+- Environment: leave empty to detect it automatically from the Omeka environment
+  (development or production).
+- Disable Sentry logging: keep the module installed but send nothing.
+- Attach the error handler listener: catch more errors during bootstrap.
+- Monitor the front-end with javascript and Sentry dsn for javascript: to
+  monitor the browser side.
 
 By default, only uncaught exceptions and errors are logged.
 
-- You may disable standard  error logging: set option `['logger']['writers']['sentry']`
-  as `false`. If you set it `true` (default), the priority can be updated. The
-  default priority is `\Laminas\Log\Logger::ERR` and fine in most of the cases.
-- You may want to attach the default module listener via the key `['sentry']['attach_listener']`
-  as `true`.
-
-Note that it is is useless to monitor events that are not at least error or
+Note that it is useless to monitor events that are not at least error or
 eventually warning. The aim of Sentry is to deploy it to monitor end users
 errors. For development, use other loggers.
 
-In short, update the Omeka file `config/local.config.php` like this:
+Advanced Sentry options (proxy, error rate, hooks, tracing, version, filters,
+etc.) are still read from the file `config/local.config.php` at the root of
+Omeka, under the keys `['sentry']['options']` and
+`['sentry']['javascript']['options']`. The dsn set there is ignored: the one of
+the config page is used. See the [documentation about the configuration]. The
+browser Sentry sdk must be loaded aside via the key
+`['sentry']['javascript']['script']['src']`.
 
-```php
-    'sentry' => [
-        'disable_module' => false,
-        'options' => [
-            // Sentry dsn.
-            'dsn' => '',
-            // other sentry options
-            // https://docs.sentry.io/platforms/php
-        ],
-        'javascript' => [
-            'inject_script' => false,
-            'options' => [
-                // Sentry Raven dsn.
-                'dsn' => '',
-                // other sentry options
-                // https://docs.sentry.io/platforms/javascript
-            ],
-        ],
-        // Attach listener during bootstrap. This is a specific option of this module,
-        'attach_listener' => false,
-    ],
-```
+You may also disable the standard error logging: set the option
+`['logger']['writers']['sentry']` as `false` in `config/local.config.php`. If it
+is `true` (default), the priority can be updated (default
+`\Laminas\Log\Logger::ERR`, fine in most cases).
+
+
+Sentry server and license
+-------------------------
+
+The php and javascript sdks used by the module ([sentry/sentry], [facile-it/sentry-module],
+browser sdk) are published under the license [MIT].
+
+The Sentry server itself is not open source at release time: it is published
+under the [Functional Source License] (FSL-1.1-Apache-2.0, previously the
+Business Source License). Each version becomes open source under the license
+[Apache 2.0] two years after its publication. Meanwhile, the source code is
+public and the license allows any use, including internal and commercial ones,
+except to provide a service competing with Sentry. So installing Sentry on your
+own server to monitor your own sites is allowed and free.
+
+To install it, use the official [Sentry self-hosted] repository, based on Docker
+Compose. It requires a dedicated server with at least 4 cpu cores, 16 GB of
+memory, 16 GB of swap, and 20 GB of disk. Then create a project in it and copy
+its dsn in the config page of the module.
+
+For a small installation, the lighter [GlitchTip], published under the license
+MIT, is compatible with the Sentry sdks, so it can be used with this module too.
+
 
 TODO
 ----
@@ -151,7 +160,7 @@ of the CeCILL license and that you accept its terms.
 Copyright
 ---------
 
-* Copyright Daniel Berthereau, 2017-2023 [Daniel-KM] on GitLab)
+* Copyright Daniel Berthereau, 2017-2026 [Daniel-KM] on GitLab)
 
 * Library [facile-it/sentry-module]: Copyright 2016 Thomas Mauro Vargiu
 
@@ -159,18 +168,22 @@ Copyright
 [Log Sentry]: https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry
 [Omeka S]: https://omeka.org/s
 [Log]: https://gitlab.com/Daniel-KM/Omeka-S-module-Log
-[Installing a module]: https://omeka.org/s/docs/user-manual/modules/#installing-modules
+[Common]: https://gitlab.com/Daniel-KM/Omeka-S-module-Common
+[installing a module]: https://omeka.org/s/docs/user-manual/modules/#installing-modules
 [LogSentry.zip]: https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry/-/releases
-[Laminas Framework Log]: https://docs.laminas.dev/laminas-log
 [documentation about the configuration]: https://docs.sentry.io/platforms/php/configuration/
 [Sentry]: https://sentry.io
-[sentry/sentry]: https://github.com/sentry/sentry
+[sentry/sentry]: https://github.com/getsentry/sentry-php
 [facile-it/sentry-module]: https://github.com/facile-it/sentry-module
 [module issues]: https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry/-/issues
 [CeCILL v2.1]: https://www.cecill.info/licences/Licence_CeCILL_V2.1-en.html
 [GNU/GPL]: https://www.gnu.org/licenses/gpl-3.0.html
 [FSF]: https://www.fsf.org
 [OSI]: http://opensource.org
-[MIT]: https://github.com/sandywalker/webui-popover/blob/master/LICENSE.txt
+[MIT]: https://opensource.org/licenses/MIT
+[Functional Source License]: https://fsl.software
+[Apache 2.0]: https://www.apache.org/licenses/LICENSE-2.0
+[Sentry self-hosted]: https://develop.sentry.dev/self-hosted/
+[GlitchTip]: https://glitchtip.com
 [GitLab]: https://gitlab.com/Daniel-KM
 [Daniel-KM]: https://gitlab.com/Daniel-KM "Daniel Berthereau"
