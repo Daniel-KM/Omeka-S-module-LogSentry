@@ -1,0 +1,57 @@
+<?php declare(strict_types=1);
+
+namespace LogSentry\Service;
+
+use Laminas\ServiceManager\Factory\FactoryInterface;
+use Psr\Container\ContainerInterface;
+use Sentry\ClientBuilder;
+use Sentry\ClientInterface;
+
+/**
+ * Build the Sentry client from the module settings instead of the static file
+ * config/local.config.php.
+ *
+ * The dsn is stored encrypted at rest (Common Secret element), so it is
+ * decrypted here. The other options still come from the "sentry" config, so
+ * advanced options (proxy, tracing, filters, hooks) remain available in
+ * config/local.config.php.
+ *
+ * Replaces Facile\SentryModule\Service\ClientConfigFactory.
+ */
+class SentryClientFactory implements FactoryInterface
+{
+    public function __invoke(ContainerInterface $services, $requestedName, ?array $options = null): ClientInterface
+    {
+        $config = $services->get('Config');
+        $settings = $services->get('Omeka\Settings');
+        $cipher = $services->get('Omeka\Cipher');
+
+        // The config options (including the dsn set in config/local.config.php)
+        // are the fallback: the settings only override them when filled, so
+        // both the config page and the file config keep working.
+        $clientOptions = array_filter(
+            $config['sentry']['options'] ?? [],
+            static fn ($value): bool => $value !== null
+        );
+
+        $disabled = $settings->get('logsentry_disable_module')
+            || !empty($config['sentry']['disable_module']);
+        $dsn = $cipher->decrypt((string) $settings->get('logsentry_dsn'));
+
+        if ($disabled) {
+            // Build a client that sends nothing.
+            unset($clientOptions['dsn']);
+        } elseif ($dsn !== '') {
+            // The settings dsn overrides the file one.
+            $clientOptions['dsn'] = $dsn;
+        }
+        // Else keep the dsn from config/local.config.php, if any.
+
+        $environment = trim((string) $settings->get('logsentry_environment'));
+        if ($environment !== '') {
+            $clientOptions['environment'] = $environment;
+        }
+
+        return ClientBuilder::create($clientOptions)->getClient();
+    }
+}

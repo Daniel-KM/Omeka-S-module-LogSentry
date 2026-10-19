@@ -90,36 +90,108 @@ class Module extends AbstractModule
         return include __DIR__ . '/config/module.config.php';
     }
 
+    protected function preInstall(): void
+    {
+        $services = $this->getServiceLocator();
+        $translator = $services->get('MvcTranslator');
+
+        if (PHP_VERSION_ID < 80000) {
+            throw new \Omeka\Module\Exception\ModuleCannotInstallException(
+                (string) $translator->translate('To use Sentry, php should be version 8.0 or more.') // @translate
+            );
+        }
+
+        if (!method_exists($this, 'checkModuleActiveVersion') || !$this->checkModuleActiveVersion('Common', '3.4.88')) {
+            $message = new PsrMessage(
+                'The module {module} should be upgraded to version {version} or later.', // @translate
+                ['module' => 'Common', 'version' => '3.4.88']
+            );
+            throw new \Omeka\Module\Exception\ModuleCannotInstallException((string) $message->setTranslator($translator));
+        }
+    }
+
+    protected function postInstall(): void
+    {
+        $message = new PsrMessage(
+            'Set your Sentry account url (dsn) in the configuration of the module. See {link}readme{link_end} for more information.', // @translate
+            [
+                'link' => '<a href="https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry" target="_blank" rel="noopener">',
+                'link_end' => '</a>',
+            ]
+        );
+        $message->setEscapeHtml(false);
+        $this->getServiceLocator()->get('ControllerPluginManager')->get('messenger')->addWarning($message);
+    }
+
     public function onBootstrap(MvcEvent $event): void
     {
         parent::onBootstrap($event);
 
-        // Attah listener only if needed.
-        $services = $this->getServiceLocator();
-        $config = $services->get('Config');
-        if (empty($config['sentry']['attach_listener'])) {
+        if (PHP_VERSION_ID < 80000) {
             return;
         }
 
-        $application = $event->getApplication();
-        $services = $application->getServiceManager();
-        $eventManager = $application->getEventManager();
+        $services = $this->getServiceLocator();
+        $settings = $services->get('Omeka\Settings');
+        $config = $services->get('Config');
 
-        /** @var \Facile\SentryModule\Listener\ErrorHandlerListener $errorHandlerListener */
-        $errorHandlerListener = $services->get(\Facile\SentryModule\Listener\ErrorHandlerListener::class);
-        $errorHandlerListener->attach($eventManager);
+        // A value may come from the settings (config page) or from the fallback
+        // file config/local.config.php, so both keep working.
+        if ($settings->get('logsentry_disable_module')
+            || !empty($config['sentry']['disable_module'])
+        ) {
+            return;
+        }
+
+        // Attach the error handler listener only if wanted.
+        if ($settings->get('logsentry_attach_listener')
+            || !empty($config['sentry']['attach_listener'])
+        ) {
+            $application = $event->getApplication();
+            $appServices = $application->getServiceManager();
+            /** @var \Facile\SentryModule\Listener\ErrorHandlerListener $errorHandlerListener */
+            $errorHandlerListener = $appServices->get(\Facile\SentryModule\Listener\ErrorHandlerListener::class);
+            $errorHandlerListener->attach($application->getEventManager());
+        }
+
+        // Inject the front-end monitoring from the settings. When it is set in
+        // the file config instead, the Facile module injects it itself, so skip
+        // here to avoid a double injection.
+        if ($settings->get('logsentry_js_inject_script')
+            && empty($config['sentry']['javascript']['inject_script'])
+        ) {
+            $this->injectJavascript($services, $settings);
+        }
     }
 
-    public function install(ServiceLocatorInterface $services)
+    protected function injectJavascript(ServiceLocatorInterface $services, $settings): void
     {
-        $plugins = $services->get('ControllerPluginManager');
-        $messenger = $plugins->get('messenger');
-        $message = new \Omeka\Stdlib\Message(
-            'Add your Sentry account url (dsn) in the file config/local.config.php at the root of Omeka. See %1$sreadme%2$s for more information.', // @translate
-            '<a href="https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry" target="_blank" rel="noopener">',
-            '</a>'
-        );
-        $message->setEscapeHtml(false);
-        $messenger->addWarning($message);
+        $cipher = $services->get('Omeka\Cipher');
+        $config = $services->get('Config');
+        // Settings js dsn, else settings main dsn, else the file dsn.
+        $dsn = $cipher->decrypt((string) $settings->get('logsentry_js_dsn'))
+            ?: $cipher->decrypt((string) $settings->get('logsentry_dsn'))
+            ?: (string) ($config['sentry']['javascript']['options']['dsn'] ?? '')
+            ?: (string) ($config['sentry']['options']['dsn'] ?? '');
+        if ($dsn === '') {
+            return;
+        }
+
+        $options = $config['sentry']['javascript']['options'] ?? [];
+        $options['dsn'] = $dsn;
+        $environment = trim((string) $settings->get('logsentry_environment'));
+        if ($environment !== '') {
+            $options['environment'] = $environment;
+        }
+
+        /** @var \Laminas\View\Helper\HeadScript $headScript */
+        $headScript = $services->get('ViewHelperManager')->get('HeadScript');
+        // The browser Sentry sdk must be loaded aside (self-hosted or cdn) via
+        // the config key ['sentry']['javascript']['script']['src'].
+        $scriptSrc = $config['sentry']['javascript']['script']['src'] ?? null;
+        if (is_string($scriptSrc) && $scriptSrc !== '') {
+            $headScript->appendFile($scriptSrc);
+        }
+        $headScript->appendScript(sprintf('Sentry.init(%s);', json_encode($options, JSON_THROW_ON_ERROR)));
     }
 }

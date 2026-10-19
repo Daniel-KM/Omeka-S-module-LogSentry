@@ -3,6 +3,16 @@
 namespace LogSentry;
 
 return [
+    'service_manager' => [
+        'factories' => [
+            \Sentry\ClientInterface::class => Service\SentryClientFactory::class,
+        ],
+    ],
+    'form_elements' => [
+        'invokables' => [
+            Form\ConfigForm::class => Form\ConfigForm::class,
+        ],
+    ],
     'logger' => [
         // Handle all errors, not only exceptions.
         'writers' => [
@@ -38,38 +48,56 @@ return [
             ],
         ],
     ],
+    'logsentry' => [
+        'config' => [
+            'logsentry_dsn' => '',
+            'logsentry_environment' => '',
+            'logsentry_disable_module' => false,
+            'logsentry_attach_listener' => false,
+            'logsentry_js_inject_script' => false,
+            'logsentry_js_dsn' => '',
+        ],
+    ],
 
     /**
-     * Set specific config for Sentry.
-     * Don't update values here, but copy the needed keys at the root of Omeka in config/local.config.php.
-     * The only required value is:
-     * - dsn, that is a url provided by Sentry used to authenticate and log.
+     * Fallback config for the advanced Sentry options.
+     *
+     * The dsn (url provided by Sentry used to authenticate and log), the
+     * environment, the disabling, the front-end injection and the listener are
+     * managed in the config page of the module and stored in the settings.
+     *
+     * The values below are only defaults or advanced options (proxy, tracing,
+     * filters, hooks, browser sdk url) that can still be overridden.
+     *
+     * Don't update values here, but copy the needed keys at the root of Omeka
+     * in config/local.config.php.
+     *
      * @see https://github.com/facile-it/sentry-module#client
      * @see https://docs.sentry.io/platforms/php/configuration/
      */
     'sentry' => [
+        // Kept false so Facile inits the hub with the settings-based client.
         'disable_module' => false,
         'options' => [
-            // Sentry dsn.
-            'dsn' => '',
-            // See Omeka index.php.
+            // The dsn is set from settings by client factory.
             'environment' => ($_SERVER['APPLICATION_ENV'] ?? null) === 'development'
                 || ($_SERVER['REDIRECT_APPLICATION_ENV'] ?? null) === 'development'
                 ? 'development'
                 : 'production',
-            // other sentry options
+            // Other sentry options may be added.
             // https://docs.sentry.io/platforms/php
         ],
         'javascript' => [
+            // Kept false: the module injects the script from the settings.
             'inject_script' => false,
             'options' => [
-                // Sentry Raven dsn.
-                'dsn' => '',
-                // other sentry options
+                // Other sentry options may be added.
                 // https://docs.sentry.io/platforms/javascript
             ],
+            'script' => [
+                // Url of the browser Sentry sdk to load (self-hosted or cdn).
+                'src' => '',
+            ],
         ],
-        // Attach listener during bootstrap. This is a specific option of this module,
-        'attach_listener' => false,
     ],
 ];
