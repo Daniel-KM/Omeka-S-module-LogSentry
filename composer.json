@@ -1,36 +1,37 @@
 {
     "name": "daniel-km/omeka-s-module-log-sentry",
-    "description": "Log Sentry (module for Omeka S)",
-    "type": "library",
+    "type": "omeka-s-module",
+    "description": "Module for Omeka S: Monitor end user errors via third party service Sentry.",
+    "keywords": [
+        "Omeka S",
+        "Omeka S module",
+        "monitor",
+        "logging",
+        "admin",
+        "sentry"
+    ],
     "license": "CECILL-2.1",
+    "homepage": "https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry",
     "authors": [
         {
             "name": "Daniel Berthereau",
             "email": "Daniel.packagist@Berthereau.net"
         }
     ],
-    "homepage": "https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry",
     "support": {
         "issues": "https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry/-/issues",
         "forum": "https://forum.omeka.org/"
     },
-    "keywords": [
-        "Omeka S",
-        "module",
-        "monitor",
-        "log",
-        "logging",
-        "admin",
-        "Sentry"
-    ],
+    "_require (not set until Omeka S merges PR #2432)": {
+        "omeka/omeka-s": "^4.0"
+    },
     "require": {
-        "php": "^8.0",
         "facile-it/sentry-module": "^3.0",
         "symfony/http-client": "^5.4",
         "nyholm/psr7": "^1.8"
     },
-    "replace": {
-        "laminas/laminas-log": "2.15",
+    "provide": {
+        "laminas/laminas-log": "*",
         "laminas/laminas-servicemanager": "*",
         "laminas/laminas-stdlib": "*",
         "psr/container": "*",
@@ -39,16 +40,24 @@
         "symfony/options-resolver": "*",
         "symfony/polyfill-php73": "*",
         "symfony/polyfill-php80": "*",
-        "symfony/service-contracts": "2.5.1"
+        "symfony/service-contracts": "*"
     },
     "autoload": {
         "psr-4": {
             "LogSentry\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "LogSentryTest\\": "tests/LogSentryTest/"
+        }
+    },
     "config": {
         "allow-plugins": {
             "php-http/discovery": true
         }
+    },
+    "extra": {
+        "installer-name": "LogSentry"
     }
 }
