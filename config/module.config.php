@@ -15,7 +15,9 @@ return [
             'writers' => [
                 // See https://github.com/facile-it/sentry-module#log-writer
                 'sentry' => [
-                    'name' => \Facile\SentryModule\Log\Writer\Sentry::class,
+                    // The writer of facile-it/sentry-module does not replace the
+                    // placeholders of the messages.
+                    'name' => Log\Writer\Sentry::class,
                     'options' => [
                         'filters' => [
                             [
