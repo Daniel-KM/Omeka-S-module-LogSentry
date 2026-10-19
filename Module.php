@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /*
- * Copyright Daniel Berthereau, 2017-2023
+ * Copyright Daniel Berthereau, 2017-2026
  *
  * This software is governed by the CeCILL license under French law and abiding
  * by the rules of distribution of free software.  You can use, modify and/ or
@@ -98,12 +98,6 @@ class Module extends AbstractModule
 
     public function init(ModuleManager $moduleManager): void
     {
-        // Dependencies of Sentry require at least php 8.0.
-        if (PHP_VERSION_ID < 80000) {
-            error_log('To use module Log with Sentry, php should be version 8.0 or more.');
-            return;
-        }
-
         // To store the module name is useless to make Sentry working, but it
         // allows to list it with ModuleManager->getModules() later.
         $modules = $moduleManager->getModules();
@@ -115,33 +109,32 @@ class Module extends AbstractModule
         $moduleManager->loadModule('Facile\SentryModule');
     }
 
-    public function getConfig()
-    {
-        return include __DIR__ . '/config/module.config.php';
-    }
-
     protected function preInstall(): void
     {
         $services = $this->getServiceLocator();
         $translator = $services->get('MvcTranslator');
 
+        $errors = [];
+
         if (PHP_VERSION_ID < 80000) {
-            throw new \Omeka\Module\Exception\ModuleCannotInstallException(
-                (string) $translator->translate('To use Sentry, php should be version 8.0 or more.') // @translate
-            );
+            $errors[] = (string) $translator->translate('To use Sentry, php should be version 8.0 or more.'); // @translate
         }
 
         if (!method_exists($this, 'checkModuleActiveVersion') || !$this->checkModuleActiveVersion('Common', '3.4.94')) {
-            $message = new \Omeka\Stdlib\Message(
+            $errors[] = (string) new \Omeka\Stdlib\Message(
                 $translator->translate('The module %1$s should be upgraded to version %2$s or later.'), // @translate
                 'Common', '3.4.94'
             );
-            throw new \Omeka\Module\Exception\ModuleCannotInstallException((string) $message);
+        }
+
+        if ($errors) {
+            throw new \Omeka\Module\Exception\ModuleCannotInstallException(implode("\n", $errors));
         }
     }
 
     protected function postInstall(): void
     {
+        $messenger = $this->getServiceLocator()->get('ControllerPluginManager')->get('messenger');
         $message = new PsrMessage(
             'Set your Sentry account url (dsn) in the configuration of the module. See {link}readme{link_end} for more information.', // @translate
             [
@@ -150,7 +143,7 @@ class Module extends AbstractModule
             ]
         );
         $message->setEscapeHtml(false);
-        $this->getServiceLocator()->get('ControllerPluginManager')->get('messenger')->addWarning($message);
+        $messenger->addWarning($message);
     }
 
     public function onBootstrap(MvcEvent $event): void

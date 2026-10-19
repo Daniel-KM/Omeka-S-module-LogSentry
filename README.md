@@ -175,7 +175,7 @@ Copyright
 [Sentry]: https://sentry.io
 [sentry/sentry]: https://github.com/getsentry/sentry-php
 [facile-it/sentry-module]: https://github.com/facile-it/sentry-module
-[module issues]: https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry/-/issues
+[module issues]: https://gitlab.com/Daniel-KM/Omeka-S-module-LogSentry/-/work_items
 [CeCILL v2.1]: https://www.cecill.info/licences/Licence_CeCILL_V2.1-en.html
 [GNU/GPL]: https://www.gnu.org/licenses/gpl-3.0.html
 [FSF]: https://www.fsf.org
