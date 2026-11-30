@@ -20,8 +20,7 @@ server (see [Sentry server and license](#sentry-server-and-license)).
 Installation
 ------------
 
-The server should run php 8.0 or later. Php 7.4, the minimum version of Omeka S
-v4, is not supported. Note that it can break some modules that require php 7.4.
+The server should run php 8.1 or later.
 
 This module requires the module [Common], that should be installed first.
 
