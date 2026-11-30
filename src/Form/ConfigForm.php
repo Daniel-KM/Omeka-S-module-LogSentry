@@ -108,6 +108,22 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_profiles_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Profiling: rate of the measured requests to profile', // @translate
+                    'info' => extension_loaded('excimer')
+                        ? 'From 0 (disabled) to 1 (all measured requests). The rate is relative to the one of the performance.' // @translate
+                        : 'The php extension Excimer, required for profiling, is not available on this server.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_profiles_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_ignore_exceptions',
                 'type' => CommonElement\ArrayTextarea::class,
                 'options' => [

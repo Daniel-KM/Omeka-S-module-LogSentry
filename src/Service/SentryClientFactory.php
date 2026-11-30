@@ -71,6 +71,12 @@ class SentryClientFactory implements FactoryInterface
             $clientOptions['traces_sample_rate'] = $tracesSampleRate;
         }
 
+        // Without the extension Excimer, the sdk skips the profiling.
+        $profilesSampleRate = max(0.0, min(1.0, (float) $settings->get('logsentry_profiles_sample_rate')));
+        if ($profilesSampleRate > 0) {
+            $clientOptions['profiles_sample_rate'] = $profilesSampleRate;
+        }
+
         $ignored = $settings->get(
             'logsentry_ignore_exceptions',
             $config['logsentry']['config']['logsentry_ignore_exceptions'] ?? []
