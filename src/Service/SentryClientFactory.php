@@ -57,6 +57,10 @@ class SentryClientFactory implements FactoryInterface
         $release = trim((string) $settings->get('logsentry_release'));
         $clientOptions['release'] = $release ?: ($clientOptions['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
 
+        if ($settings->get('logsentry_send_default_pii')) {
+            $clientOptions['send_default_pii'] = true;
+        }
+
         $sampleRate = $settings->get('logsentry_sample_rate');
         if (is_numeric($sampleRate)) {
             $clientOptions['sample_rate'] = max(0.0, min(1.0, (float) $sampleRate));

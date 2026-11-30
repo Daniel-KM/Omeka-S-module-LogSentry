@@ -216,6 +216,10 @@ class Module extends AbstractModule
         $release = trim((string) $settings->get('logsentry_release'));
         $options['release'] = $release ?: ($options['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
 
+        if ($settings->get('logsentry_send_default_pii')) {
+            $options['sendDefaultPii'] = true;
+        }
+
         $sampleRate = $settings->get('logsentry_sample_rate');
         if (is_numeric($sampleRate)) {
             $options['sampleRate'] = $this->sampleRate($sampleRate);

@@ -69,6 +69,17 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_send_default_pii',
+                'type' => Element\Checkbox::class,
+                'options' => [
+                    'label' => 'Send personal data', // @translate
+                    'info' => 'Send the ip address, the cookies and the user of the requests. Check the privacy rules before enabling it.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_send_default_pii',
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_sample_rate',
                 'type' => CommonElement\OptionalNumber::class,
                 'options' => [

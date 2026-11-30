@@ -55,6 +55,7 @@ return [
             'logsentry_release' => '',
             'logsentry_disable_module' => false,
             'logsentry_attach_listener' => false,
+            'logsentry_send_default_pii' => false,
             'logsentry_js_inject_script' => false,
             'logsentry_js_dsn' => '',
             'logsentry_js_script_src' => '',
