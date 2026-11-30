@@ -183,6 +183,10 @@ class Module extends AbstractModule
             (new Mvc\TracingListener())->attach($event->getApplication()->getEventManager());
         }
 
+        if ($settings->get('logsentry_enable_logs')) {
+            $this->attachLogsWriter($services, $settings);
+        }
+
         // Inject the front-end monitoring from the settings. When it is set in
         // the file config instead, the Facile module injects it itself, so skip
         // here to avoid a double injection.
@@ -269,6 +273,17 @@ class Module extends AbstractModule
         }
         $headScript->appendFile($scriptSrc, 'text/javascript', $attributes);
         $headScript->appendScript($init);
+    }
+
+    /**
+     * Send the logs to Sentry Logs, that are buffered until the end.
+     */
+    protected function attachLogsWriter(ServiceLocatorInterface $services, $settings): void
+    {
+        $writer = new Log\Writer\SentryLogs();
+        $writer->addFilter(new \Laminas\Log\Filter\Priority((int) $settings->get('logsentry_logs_priority', \Laminas\Log\Logger::WARN)));
+        $services->get('Omeka\Logger')->addWriter($writer);
+        register_shutdown_function(static fn () => \Sentry\logger()->flush());
     }
 
     /**

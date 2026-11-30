@@ -80,6 +80,34 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_enable_logs',
+                'type' => Element\Checkbox::class,
+                'options' => [
+                    'label' => 'Send the logs to Sentry Logs', // @translate
+                    'info' => 'Besides the errors sent as issues, send the logs of Omeka to the product "Logs" of Sentry.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_enable_logs',
+                ],
+            ])
+            ->add([
+                'name' => 'logsentry_logs_priority',
+                'type' => Element\Select::class,
+                'options' => [
+                    'label' => 'Minimum priority of the logs to send to Sentry Logs', // @translate
+                    'value_options' => [
+                        \Laminas\Log\Logger::ERR => 'Error', // @translate
+                        \Laminas\Log\Logger::WARN => 'Warning', // @translate
+                        \Laminas\Log\Logger::NOTICE => 'Notice', // @translate
+                        \Laminas\Log\Logger::INFO => 'Info', // @translate
+                        \Laminas\Log\Logger::DEBUG => 'Debug', // @translate
+                    ],
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_logs_priority',
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_sample_rate',
                 'type' => CommonElement\OptionalNumber::class,
                 'options' => [

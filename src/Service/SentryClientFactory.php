@@ -61,6 +61,10 @@ class SentryClientFactory implements FactoryInterface
             $clientOptions['send_default_pii'] = true;
         }
 
+        if ($settings->get('logsentry_enable_logs')) {
+            $clientOptions['enable_logs'] = true;
+        }
+
         $sampleRate = $settings->get('logsentry_sample_rate');
         if (is_numeric($sampleRate)) {
             $clientOptions['sample_rate'] = max(0.0, min(1.0, (float) $sampleRate));
