@@ -36,6 +36,17 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_release',
+                'type' => Element\Text::class,
+                'options' => [
+                    'label' => 'Release', // @translate
+                    'info' => 'Version of the application, used to know when an error appeared. Default is "omeka-s@" and the version of Omeka.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_release',
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_disable_module',
                 'type' => Element\Checkbox::class,
                 'options' => [

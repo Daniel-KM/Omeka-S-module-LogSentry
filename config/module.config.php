@@ -52,6 +52,7 @@ return [
         'config' => [
             'logsentry_dsn' => '',
             'logsentry_environment' => '',
+            'logsentry_release' => '',
             'logsentry_disable_module' => false,
             'logsentry_attach_listener' => false,
             'logsentry_js_inject_script' => false,

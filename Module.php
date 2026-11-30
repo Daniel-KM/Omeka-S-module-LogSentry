@@ -213,6 +213,9 @@ class Module extends AbstractModule
             $options['environment'] = $environment;
         }
 
+        $release = trim((string) $settings->get('logsentry_release'));
+        $options['release'] = $release ?: ($options['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
+
         // Performance and replay stay disabled unless a rate is set, even when
         // the loader script enables them.
         foreach ([
