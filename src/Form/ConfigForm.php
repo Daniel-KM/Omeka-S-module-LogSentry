@@ -69,6 +69,20 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Rate of the errors to send', // @translate
+                    'info' => 'From 0 to 1 (all errors, default). A lower rate keeps the quota of Sentry on a busy site. It applies to the server and to the browser.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_traces_sample_rate',
                 'type' => CommonElement\OptionalNumber::class,
                 'options' => [

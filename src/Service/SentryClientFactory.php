@@ -57,6 +57,11 @@ class SentryClientFactory implements FactoryInterface
         $release = trim((string) $settings->get('logsentry_release'));
         $clientOptions['release'] = $release ?: ($clientOptions['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
 
+        $sampleRate = $settings->get('logsentry_sample_rate');
+        if (is_numeric($sampleRate)) {
+            $clientOptions['sample_rate'] = max(0.0, min(1.0, (float) $sampleRate));
+        }
+
         $tracesSampleRate = max(0.0, min(1.0, (float) $settings->get('logsentry_traces_sample_rate')));
         if ($tracesSampleRate > 0) {
             $clientOptions['traces_sample_rate'] = $tracesSampleRate;

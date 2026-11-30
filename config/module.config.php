@@ -58,6 +58,7 @@ return [
             'logsentry_js_inject_script' => false,
             'logsentry_js_dsn' => '',
             'logsentry_js_script_src' => '',
+            'logsentry_sample_rate' => 1,
             'logsentry_traces_sample_rate' => 0,
             'logsentry_js_traces_sample_rate' => 0,
             'logsentry_js_replays_session_sample_rate' => 0,

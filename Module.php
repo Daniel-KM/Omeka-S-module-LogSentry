@@ -216,6 +216,11 @@ class Module extends AbstractModule
         $release = trim((string) $settings->get('logsentry_release'));
         $options['release'] = $release ?: ($options['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
 
+        $sampleRate = $settings->get('logsentry_sample_rate');
+        if (is_numeric($sampleRate)) {
+            $options['sampleRate'] = $this->sampleRate($sampleRate);
+        }
+
         // Performance and replay stay disabled unless a rate is set, even when
         // the loader script enables them.
         foreach ([
