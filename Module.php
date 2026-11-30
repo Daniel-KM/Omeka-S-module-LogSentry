@@ -234,6 +234,18 @@ class Module extends AbstractModule
             }
         }
 
+        // Filters of the file config are kept.
+        foreach ([
+            'ignoreErrors' => 'logsentry_js_ignore_errors',
+            'denyUrls' => 'logsentry_js_deny_urls',
+        ] as $option => $setting) {
+            $values = $settings->get($setting, $config['logsentry']['config'][$setting] ?? []);
+            $values = array_filter(array_map('trim', (array) $values), 'strlen');
+            if ($values) {
+                $options[$option] = array_values(array_unique(array_merge($options[$option] ?? [], $values)));
+            }
+        }
+
         /** @var \Laminas\View\Helper\HeadScript $headScript */
         $headScript = $services->get('ViewHelperManager')->get('HeadScript');
         $init = sprintf('Sentry.init(%s);', json_encode($options, JSON_THROW_ON_ERROR));

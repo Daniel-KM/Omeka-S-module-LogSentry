@@ -183,6 +183,30 @@ class ConfigForm extends Form
                     'step' => 0.01,
                 ],
             ])
+            ->add([
+                'name' => 'logsentry_js_ignore_errors',
+                'type' => CommonElement\ArrayTextarea::class,
+                'options' => [
+                    'label' => 'Browser errors to ignore', // @translate
+                    'info' => 'One message by line, or a part of it. By default, the common noise of the browsers is ignored.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_ignore_errors',
+                    'rows' => 4,
+                ],
+            ])
+            ->add([
+                'name' => 'logsentry_js_deny_urls',
+                'type' => CommonElement\ArrayTextarea::class,
+                'options' => [
+                    'label' => 'Scripts to ignore in the browser', // @translate
+                    'info' => 'One url by line, or a part of it. The errors of these scripts are ignored. By default, the extensions of the browsers are ignored.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_deny_urls',
+                    'rows' => 4,
+                ],
+            ])
         ;
     }
 }

@@ -63,6 +63,18 @@ return [
             'logsentry_js_traces_sample_rate' => 0,
             'logsentry_js_replays_session_sample_rate' => 0,
             'logsentry_js_replays_on_error_sample_rate' => 0,
+            // Common noise of the browsers.
+            'logsentry_js_ignore_errors' => [
+                'ResizeObserver loop limit exceeded',
+                'ResizeObserver loop completed with undelivered notifications',
+                'Non-Error promise rejection captured',
+            ],
+            'logsentry_js_deny_urls' => [
+                'chrome-extension://',
+                'moz-extension://',
+                'safari-extension://',
+                'safari-web-extension://',
+            ],
             'logsentry_ignore_exceptions' => [
                 \Omeka\Api\Exception\NotFoundException::class,
                 \Omeka\Mvc\Exception\NotFoundException::class,
