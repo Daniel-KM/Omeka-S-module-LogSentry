@@ -58,6 +58,18 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_ignore_exceptions',
+                'type' => CommonElement\ArrayTextarea::class,
+                'options' => [
+                    'label' => 'Exceptions to ignore', // @translate
+                    'info' => 'One class by line. Their subclasses are ignored too. By default, the "not found" exceptions are ignored.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_ignore_exceptions',
+                    'rows' => 4,
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_js_inject_script',
                 'type' => Element\Checkbox::class,
                 'options' => [

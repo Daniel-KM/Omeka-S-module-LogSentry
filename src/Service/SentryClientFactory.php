@@ -54,6 +54,18 @@ class SentryClientFactory implements FactoryInterface
             $clientOptions['environment'] = $environment;
         }
 
+        $ignored = $settings->get(
+            'logsentry_ignore_exceptions',
+            $config['logsentry']['config']['logsentry_ignore_exceptions'] ?? []
+        );
+        $ignored = array_filter(array_map('trim', (array) $ignored), 'strlen');
+        if ($ignored) {
+            $clientOptions['ignore_exceptions'] = array_values(array_unique(array_merge(
+                $clientOptions['ignore_exceptions'] ?? [],
+                $ignored
+            )));
+        }
+
         // Keep the integrations set as a callable in the file config as is.
         $integrations = $clientOptions['integrations'] ?? [];
         if (is_array($integrations)) {

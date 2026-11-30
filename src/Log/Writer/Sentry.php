@@ -72,6 +72,10 @@ class Sentry extends AbstractWriter
         $hints['extra'] = $context;
 
         $message = (string) $event['message'];
+        if ($this->isIgnoredException($hub, $message, $exception instanceof Throwable ? $exception : null)) {
+            return;
+        }
+
         $level = $this->getSeverityFromLevel((int) $event['priority']);
 
         $hub->withScope(function (Scope $scope) use ($hub, $event, $context, $hints, $message, $level, $exception): void {
@@ -119,6 +123,36 @@ class Sentry extends AbstractWriter
             }
         }
         return $params;
+    }
+
+    /**
+     * Check if the exception, or the exception logged as a string, is ignored.
+     *
+     * Omeka logs most exceptions as a string ("Class: message in file:line"),
+     * so the client option "ignore_exceptions" cannot skip them.
+     */
+    protected function isIgnoredException(HubInterface $hub, string $message, ?Throwable $exception): bool
+    {
+        $client = $hub->getClient();
+        $ignored = $client ? $client->getOptions()->getIgnoreExceptions() : [];
+        if (!$ignored) {
+            return false;
+        }
+
+        if ($exception) {
+            $class = get_class($exception);
+        } elseif (preg_match('~^\\\\?([A-Za-z_]\\w*(?:\\\\[A-Za-z_]\\w*)*): ~', $message, $matches)) {
+            $class = $matches[1];
+        } else {
+            return false;
+        }
+
+        foreach ($ignored as $ignoredClass) {
+            if (is_a($class, $ignoredClass, true)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected function getSeverityFromLevel(int $level): Severity
