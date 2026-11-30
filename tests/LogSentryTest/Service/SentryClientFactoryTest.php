@@ -111,4 +111,112 @@ class SentryClientFactoryTest extends AbstractHttpControllerTestCase
         );
         $this->assertSame('production', $client->getOptions()->getEnvironment());
     }
+
+    public function testIgnoredExceptionsFromConfigDefault(): void
+    {
+        $client = $this->createClient([], [
+            'logsentry' => ['config' => ['logsentry_ignore_exceptions' => [\Omeka\Api\Exception\NotFoundException::class]]],
+        ]);
+        $this->assertSame([\Omeka\Api\Exception\NotFoundException::class], $client->getOptions()->getIgnoreExceptions());
+    }
+
+    public function testIgnoredExceptionsFromSettingsAreMergedWithConfig(): void
+    {
+        $client = $this->createClient(
+            ['logsentry_ignore_exceptions' => [' Omeka\Mvc\Exception\NotFoundException ', '']],
+            ['sentry' => ['options' => ['ignore_exceptions' => [\RuntimeException::class]]]]
+        );
+        $this->assertSame(
+            [\RuntimeException::class, \Omeka\Mvc\Exception\NotFoundException::class],
+            $client->getOptions()->getIgnoreExceptions()
+        );
+    }
+
+    public function testIgnoredExceptionsMayBeEmptied(): void
+    {
+        $client = $this->createClient(['logsentry_ignore_exceptions' => []], [
+            'logsentry' => ['config' => ['logsentry_ignore_exceptions' => [\Omeka\Api\Exception\NotFoundException::class]]],
+        ]);
+        $this->assertSame([], $client->getOptions()->getIgnoreExceptions());
+    }
+
+    public function testTracesAreDisabledByDefault(): void
+    {
+        $this->assertNull($this->createClient([])->getOptions()->getTracesSampleRate());
+    }
+
+    public function testTracesSampleRateFromSettingsIsBounded(): void
+    {
+        $client = $this->createClient(['logsentry_traces_sample_rate' => '0.25']);
+        $this->assertSame(0.25, $client->getOptions()->getTracesSampleRate());
+        $client = $this->createClient(['logsentry_traces_sample_rate' => '3']);
+        $this->assertSame(1.0, $client->getOptions()->getTracesSampleRate());
+    }
+
+    public function testRequestIntegrationUsesForwardedHeaders(): void
+    {
+        $integrations = $this->createClient([])->getOptions()->getIntegrations();
+        $this->assertCount(1, $integrations);
+        $this->assertInstanceOf(\Sentry\Integration\RequestIntegration::class, $integrations[0]);
+    }
+
+    public function testRequestIntegrationFromConfigIsKept(): void
+    {
+        $integration = new \Sentry\Integration\RequestIntegration();
+        $client = $this->createClient([], ['sentry' => ['options' => ['integrations' => [$integration]]]]);
+        $this->assertSame([$integration], $client->getOptions()->getIntegrations());
+    }
+
+    public function testReleaseIsOmekaVersionByDefault(): void
+    {
+        $this->assertSame('omeka-s@' . \Omeka\Module::VERSION, $this->createClient([])->getOptions()->getRelease());
+    }
+
+    public function testReleaseFromSettingsOverridesConfig(): void
+    {
+        $client = $this->createClient(['logsentry_release' => 'site@2'], ['sentry' => ['options' => ['release' => 'site@1']]]);
+        $this->assertSame('site@2', $client->getOptions()->getRelease());
+        $client = $this->createClient([], ['sentry' => ['options' => ['release' => 'site@1']]]);
+        $this->assertSame('site@1', $client->getOptions()->getRelease());
+    }
+
+    public function testSampleRateFromSettings(): void
+    {
+        $this->assertSame(1.0, $this->createClient([])->getOptions()->getSampleRate());
+        $this->assertSame(0.5, $this->createClient(['logsentry_sample_rate' => '0.5'])->getOptions()->getSampleRate());
+    }
+
+    public function testProfilesSampleRateFromSettings(): void
+    {
+        $this->assertNull($this->createClient([])->getOptions()->getProfilesSampleRate());
+        $client = $this->createClient(['logsentry_traces_sample_rate' => '0.1', 'logsentry_profiles_sample_rate' => '0.5']);
+        $this->assertSame(0.5, $client->getOptions()->getProfilesSampleRate());
+    }
+
+    public function testPersonalDataAreNotSentByDefault(): void
+    {
+        $this->assertFalse($this->createClient([])->getOptions()->shouldSendDefaultPii());
+        $this->assertTrue($this->createClient(['logsentry_send_default_pii' => true])->getOptions()->shouldSendDefaultPii());
+    }
+
+    public function testLogsAreDisabledByDefault(): void
+    {
+        $this->assertFalse($this->createClient([])->getOptions()->getEnableLogs());
+        $this->assertTrue($this->createClient(['logsentry_enable_logs' => true])->getOptions()->getEnableLogs());
+    }
+
+    public function testDeprecationsAreNotCapturedByDefault(): void
+    {
+        $errorTypes = $this->createClient([])->getOptions()->getErrorTypes();
+        $this->assertSame(0, $errorTypes & (E_DEPRECATED | E_USER_DEPRECATED));
+        $this->assertSame(E_WARNING, $errorTypes & E_WARNING);
+    }
+
+    public function testDeprecationsMayBeCaptured(): void
+    {
+        $client = $this->createClient(['logsentry_capture_deprecations' => true]);
+        $this->assertSame(error_reporting(), $client->getOptions()->getErrorTypes());
+        $client = $this->createClient([], ['sentry' => ['options' => ['error_types' => E_ERROR]]]);
+        $this->assertSame(E_ERROR, $client->getOptions()->getErrorTypes());
+    }
 }

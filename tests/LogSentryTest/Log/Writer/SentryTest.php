@@ -135,4 +135,50 @@ class SentryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         new SentryWriter(['hub' => new \stdClass()]);
     }
+
+    protected function createWriterIgnoring(array $ignored): SentryWriter
+    {
+        $this->events = [];
+        $client = ClientBuilder::create([
+            'ignore_exceptions' => $ignored,
+            'before_send' => function (Event $event): ?Event {
+                $this->events[] = $event;
+                return null;
+            },
+        ])->getClient();
+        return new SentryWriter(['hub' => new Hub($client)]);
+    }
+
+    protected function writeError(SentryWriter $writer, string $message, iterable $extra = []): void
+    {
+        $writer->write([
+            'timestamp' => new \DateTime(),
+            'priority' => Logger::ERR,
+            'priorityName' => 'ERR',
+            'message' => $message,
+            'extra' => $extra,
+        ]);
+    }
+
+    public function testExceptionLoggedAsStringIsIgnored(): void
+    {
+        $writer = $this->createWriterIgnoring([\Omeka\Api\Exception\BadRequestException::class]);
+        $this->writeError($writer, (string) new \Omeka\Api\Exception\NotFoundException('Not found.'));
+        $this->assertCount(0, $this->events);
+    }
+
+    public function testExceptionInContextIsIgnored(): void
+    {
+        $writer = $this->createWriterIgnoring([RuntimeException::class]);
+        $this->writeError($writer, 'Failure: {exception}', ['exception' => new RuntimeException('Oops.')]);
+        $this->assertCount(0, $this->events);
+    }
+
+    public function testOtherExceptionIsNotIgnored(): void
+    {
+        $writer = $this->createWriterIgnoring([\Omeka\Api\Exception\NotFoundException::class]);
+        $this->writeError($writer, (string) new RuntimeException('Oops.'));
+        $this->writeError($writer, 'Note: a plain message with a colon.');
+        $this->assertCount(2, $this->events);
+    }
 }

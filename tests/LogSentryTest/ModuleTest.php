@@ -140,6 +140,24 @@ class ModuleTest extends AbstractHttpControllerTestCase
         $this->assertStringNotContainsString('sentry.example.org\/1', $html);
     }
 
+    public function testInjectJavascriptWithLoaderScriptFromSettings(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript(
+            [
+                'logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1'),
+                'logsentry_js_script_src' => 'https://js-de.sentry-cdn.com/0123456789abcdef0123456789abcdef.min.js',
+            ],
+            ['sentry' => ['javascript' => ['script' => ['src' => 'https://example.org/sentry.min.js']]]]
+        );
+        $this->assertStringContainsString('0123456789abcdef0123456789abcdef.min.js', $html);
+        $this->assertStringNotContainsString('example.org&#x2F;sentry.min.js', $html);
+        $this->assertStringContainsString('crossorigin="anonymous"', $html);
+        $onLoad = strpos($html, 'window.sentryOnLoad = function () { Sentry.init(');
+        $this->assertNotFalse($onLoad);
+        $this->assertLessThan(strpos($html, 'sentry-cdn.com'), $onLoad);
+    }
+
     public function testInjectJavascriptWithoutDsn(): void
     {
         $this->assertSame('', $this->injectJavascript([]));
@@ -159,5 +177,82 @@ class ModuleTest extends AbstractHttpControllerTestCase
         } finally {
             $this->getApplicationServiceLocator()->get('Omeka\Settings')->delete('logsentry_dsn');
         }
+    }
+
+    public function testInjectJavascriptDisablesPerformanceAndReplayByDefault(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript(['logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1')]);
+        $this->assertStringContainsString('"tracesSampleRate":0', $html);
+        $this->assertStringContainsString('"replaysSessionSampleRate":0', $html);
+        $this->assertStringContainsString('"replaysOnErrorSampleRate":0', $html);
+    }
+
+    public function testInjectJavascriptWithSampleRatesFromSettings(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript([
+            'logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1'),
+            'logsentry_js_traces_sample_rate' => '0.2',
+            'logsentry_js_replays_on_error_sample_rate' => '1',
+        ]);
+        $this->assertStringContainsString('"tracesSampleRate":0.2', $html);
+        $this->assertStringContainsString('"replaysSessionSampleRate":0', $html);
+        $this->assertStringContainsString('"replaysOnErrorSampleRate":1', $html);
+    }
+
+    public function testInjectJavascriptWithRelease(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript(['logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1')]);
+        $this->assertStringContainsString('"release":"omeka-s@' . \Omeka\Module::VERSION . '"', $html);
+    }
+
+    public function testInjectJavascriptWithSampleRate(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript([
+            'logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1'),
+            'logsentry_sample_rate' => '0.5',
+        ]);
+        $this->assertStringContainsString('"sampleRate":0.5', $html);
+    }
+
+    public function testInjectJavascriptWithFiltersFromConfigDefaults(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript(
+            ['logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1')],
+            ['logsentry' => ['config' => [
+                'logsentry_js_ignore_errors' => ['ResizeObserver loop limit exceeded'],
+                'logsentry_js_deny_urls' => ['chrome-extension://'],
+            ]]]
+        );
+        $this->assertStringContainsString('"ignoreErrors":["ResizeObserver loop limit exceeded"]', $html);
+        $this->assertStringContainsString('"denyUrls":["chrome-extension:\/\/"]', $html);
+    }
+
+    public function testInjectJavascriptFiltersMayBeEmptied(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $html = $this->injectJavascript(
+            [
+                'logsentry_dsn' => $cipher->encrypt('https://public@sentry.example.org/1'),
+                'logsentry_js_ignore_errors' => [],
+                'logsentry_js_deny_urls' => [' my-widget.js '],
+            ],
+            ['logsentry' => ['config' => ['logsentry_js_ignore_errors' => ['ResizeObserver loop limit exceeded']]]]
+        );
+        $this->assertStringNotContainsString('ignoreErrors', $html);
+        $this->assertStringContainsString('"denyUrls":["my-widget.js"]', $html);
+    }
+
+    public function testInjectJavascriptWithPersonalData(): void
+    {
+        $cipher = $this->getApplicationServiceLocator()->get('Omeka\Cipher');
+        $dsn = $cipher->encrypt('https://public@sentry.example.org/1');
+        $this->assertStringNotContainsString('sendDefaultPii', $this->injectJavascript(['logsentry_dsn' => $dsn]));
+        $html = $this->injectJavascript(['logsentry_dsn' => $dsn, 'logsentry_send_default_pii' => true]);
+        $this->assertStringContainsString('"sendDefaultPii":true', $html);
     }
 }
