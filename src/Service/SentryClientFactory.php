@@ -3,9 +3,11 @@
 namespace LogSentry\Service;
 
 use Laminas\ServiceManager\Factory\FactoryInterface;
+use LogSentry\Sentry\ForwardedRequestFetcher;
 use Psr\Container\ContainerInterface;
 use Sentry\ClientBuilder;
 use Sentry\ClientInterface;
+use Sentry\Integration\RequestIntegration;
 
 /**
  * Build the Sentry client from the module settings instead of the static file
@@ -50,6 +52,19 @@ class SentryClientFactory implements FactoryInterface
         $environment = trim((string) $settings->get('logsentry_environment'));
         if ($environment !== '') {
             $clientOptions['environment'] = $environment;
+        }
+
+        // Keep the integrations set as a callable in the file config as is.
+        $integrations = $clientOptions['integrations'] ?? [];
+        if (is_array($integrations)) {
+            $hasRequestIntegration = false;
+            foreach ($integrations as $integration) {
+                $hasRequestIntegration = $hasRequestIntegration || $integration instanceof RequestIntegration;
+            }
+            if (!$hasRequestIntegration) {
+                $integrations[] = new RequestIntegration(new ForwardedRequestFetcher());
+            }
+            $clientOptions['integrations'] = $integrations;
         }
 
         return ClientBuilder::create($clientOptions)->getClient();
