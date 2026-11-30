@@ -26,9 +26,20 @@
         "omeka/omeka-s": "^4.0"
     },
     "require": {
-        "facile-it/sentry-module": "^3.0",
-        "symfony/http-client": "^5.4",
+        "facile-it/sentry-module": "^4.0",
+        "symfony/http-client": "^6.4",
         "nyholm/psr7": "^1.8"
+    },
+    "provide": {
+        "laminas/laminas-servicemanager": "*",
+        "laminas/laminas-stdlib": "*",
+        "psr/container": "*",
+        "psr/http-message": "*",
+        "psr/log": "*",
+        "symfony/deprecation-contracts": "*",
+        "symfony/options-resolver": "*",
+        "symfony/polyfill-php80": "*",
+        "symfony/service-contracts": "*"
     },
     "autoload": {
         "psr-4": {
@@ -45,7 +56,7 @@
             "php-http/discovery": true
         },
         "platform": {
-            "php": "8.0"
+            "php": "8.1"
         }
     },
     "extra": {
