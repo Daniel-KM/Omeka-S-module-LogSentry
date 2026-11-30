@@ -79,6 +79,17 @@ class ConfigForm extends Form
                     'id' => 'logsentry_js_dsn',
                 ],
             ])
+            ->add([
+                'name' => 'logsentry_js_script_src',
+                'type' => CommonElement\OptionalUrl::class,
+                'options' => [
+                    'label' => 'Url of the Sentry javascript sdk or loader script', // @translate
+                    'info' => 'For example the loader script of the project on sentry.io. Leave empty to use the file config.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_script_src',
+                ],
+            ])
         ;
     }
 }

@@ -209,12 +209,22 @@ class Module extends AbstractModule
 
         /** @var \Laminas\View\Helper\HeadScript $headScript */
         $headScript = $services->get('ViewHelperManager')->get('HeadScript');
-        // The browser Sentry sdk must be loaded aside (self-hosted or cdn) via
-        // the config key ['sentry']['javascript']['script']['src'].
-        $scriptSrc = $config['sentry']['javascript']['script']['src'] ?? null;
-        if (is_string($scriptSrc) && $scriptSrc !== '') {
-            $headScript->appendFile($scriptSrc);
+        $init = sprintf('Sentry.init(%s);', json_encode($options, JSON_THROW_ON_ERROR));
+        $scriptSrc = trim((string) $settings->get('logsentry_js_script_src'))
+            ?: (string) ($config['sentry']['javascript']['script']['src'] ?? '');
+        if ($scriptSrc === '') {
+            $headScript->appendScript($init);
+            return;
         }
-        $headScript->appendScript(sprintf('Sentry.init(%s);', json_encode($options, JSON_THROW_ON_ERROR)));
+        $attributes = ['crossorigin' => 'anonymous'];
+        // The loader script of sentry.io loads the sdk lazily, then calls
+        // window.sentryOnLoad, that must be defined before it.
+        if (preg_match('~sentry-cdn\.com/[0-9a-f]{32}(?:\.min)?\.js$~', $scriptSrc)) {
+            $headScript->appendScript(sprintf('window.sentryOnLoad = function () { %s };', $init));
+            $headScript->appendFile($scriptSrc, 'text/javascript', $attributes);
+            return;
+        }
+        $headScript->appendFile($scriptSrc, 'text/javascript', $attributes);
+        $headScript->appendScript($init);
     }
 }
