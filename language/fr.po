@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 00:00+0000\n"
-"PO-Revision-Date: 2026-10-19 00:00+0000\n"
+"POT-Creation-Date: 2026-11-30 00:00+0000\n"
+"PO-Revision-Date: 2026-11-30 00:00+0000\n"
 "Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -23,16 +23,32 @@ msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou supérieure."
 
 #: data/scripts/upgrade.php:80
-msgid "The Sentry configuration was moved to the {link}config page{link_end}. The dsn is now stored encrypted in the settings, so you may remove the \"sentry\" dsn from config/local.config.php."
-msgstr "La configuration de Sentry a été déplacée vers la {link}page de configuration{link_end}. Le dsn est désormais stocké sous forme chiffrée dans les paramètres ; vous pouvez donc supprimer le dsn « sentry » du fichier config/local.config.php."
+msgid ""
+"The Sentry configuration was moved to the {link}config page{link_end}. The "
+"dsn is now stored encrypted in the settings, so you may remove the "
+"\"sentry\" dsn from config/local.config.php."
+msgstr ""
+"La configuration de Sentry a été déplacée vers la {link}page de "
+"configuration{link_end}. Le dsn est désormais stocké sous forme chiffrée "
+"dans les paramètres ; vous pouvez donc supprimer le dsn « sentry » du "
+"fichier config/local.config.php."
 
 #: data/scripts/upgrade.php:90
-msgid "The configuration can now be managed via the {link}config form{link_end}. Passing the params via local.config.php is still supported."
-msgstr "La configuration peut désormais être gérée via la {link}configuration{link_end}. La transmission des paramètres via local.config.php est toujours prise en charge."
+msgid ""
+"The configuration can now be managed via the {link}config form{link_end}. "
+"Passing the params via local.config.php is still supported."
+msgstr ""
+"La configuration peut désormais être gérée via la {link}"
+"configuration{link_end}. La transmission des paramètres via local.config.php "
+"est toujours prise en charge."
 
 #: Module.php:139
-msgid "Set your Sentry account url (dsn) in the configuration of the module. See {link}readme{link_end} for more information."
-msgstr "Configurez l'url (dsn) de votre compte Sentry dans les paramètres du module. Consultez le {link}readme{link_end} pour plus d'informations."
+msgid ""
+"Set your Sentry account url (dsn) in the configuration of the module. See "
+"{link}readme{link_end} for more information."
+msgstr ""
+"Configurez l’url (dsn) de votre compte Sentry dans les paramètres du module. "
+"Consultez le {link}readme{link_end} pour plus d’informations."
 
 #: src/Log/Writer/Sentry.php:50
 msgid "Invalid Sentry Hub"
@@ -43,45 +59,242 @@ msgid "Sentry dsn"
 msgstr "Sentry dsn"
 
 #: src/Form/ConfigForm.php:19
-msgid "The url provided by Sentry in your account, used to authenticate and log. It is the only required value."
-msgstr "L'url fournie par Sentry dans votre compte, utilisée pour l'authentification et la connexion. C'est la seule valeur obligatoire."
+msgid ""
+"The url provided by Sentry in your account, used to authenticate and log. It "
+"is the only required value."
+msgstr ""
+"L’url fournie par Sentry dans votre compte, utilisée pour l’authentification "
+"et la connexion. C’est la seule valeur obligatoire."
 
 #: src/Form/ConfigForm.php:30
 msgid "Environment"
 msgstr "Environnement"
 
 #: src/Form/ConfigForm.php:31
-msgid "Leave empty to detect it automatically from the Omeka environment (development or production)."
-msgstr "Laisser vide pour le détecter automatiquement à partir de l'environnement Omeka (développement ou production)."
+msgid ""
+"Leave empty to detect it automatically from the Omeka environment "
+"(development or production)."
+msgstr ""
+"Laisser vide pour le détecter automatiquement à partir de l’environnement "
+"Omeka (développement ou production)."
 
 #: src/Form/ConfigForm.php:42
+msgid "Release"
+msgstr "Version"
+
+#: src/Form/ConfigForm.php:43
+msgid ""
+"Version of the application, used to know when an error appeared. Default is "
+"\"omeka-s@\" and the version of Omeka."
+msgstr ""
+"Version de l’application, utilisée pour savoir quand une erreur est apparue. "
+"Par défaut, « omeka-s@ » suivi de la version d’Omeka."
+
+#: src/Form/ConfigForm.php:53
 msgid "Disable Sentry logging"
 msgstr "Désactiver les journaux Sentry"
 
-#: src/Form/ConfigForm.php:43
+#: src/Form/ConfigForm.php:54
 msgid "Keep the module installed but send nothing to Sentry."
 msgstr "Conservez le module installé, mais ne rien envoyer à Sentry."
 
-#: src/Form/ConfigForm.php:53
-msgid "Attach the error handler listener"
-msgstr "Ajouter le gestionnaire d'erreurs"
-
-#: src/Form/ConfigForm.php:54
-msgid "Attach the Sentry error handler listener during bootstrap, to catch more errors."
-msgstr "Intégrer le gestionnaire d'erreurs Sentry lors de l'initialisation afin de détecter davantage d'erreurs."
-
 #: src/Form/ConfigForm.php:64
-msgid "Monitor the front-end with javascript"
-msgstr "Surveiller l'interface utilisateur avec javaScript"
+msgid "Attach the error handler listener"
+msgstr "Ajouter le gestionnaire d’erreurs"
 
 #: src/Form/ConfigForm.php:65
+msgid ""
+"Attach the Sentry error handler listener during bootstrap, to catch more "
+"errors."
+msgstr ""
+"Intégrer le gestionnaire d’erreurs Sentry lors de l’initialisation afin de "
+"détecter davantage d’erreurs."
+
+#: src/Form/ConfigForm.php:75
+msgid "Send the deprecation notices of php"
+msgstr "Envoyer les avis d’obsolescence de php"
+
+#: src/Form/ConfigForm.php:76
+msgid "They are useful to prepare an upgrade of php, but they may be numerous."
+msgstr ""
+"Ils sont utiles pour préparer une mise à jour de php, mais ils peuvent être "
+"nombreux."
+
+#: src/Form/ConfigForm.php:86
+msgid "Send personal data"
+msgstr "Envoyer les données personnelles"
+
+#: src/Form/ConfigForm.php:87
+msgid ""
+"Send the ip address, the cookies and the user of the requests. Check the "
+"privacy rules before enabling it."
+msgstr ""
+"Envoyer l’adresse ip, les cookies et l’utilisateur des requêtes. Vérifiez "
+"les règles de confidentialité avant de l’activer."
+
+#: src/Form/ConfigForm.php:97
+msgid "Send the logs to Sentry Logs"
+msgstr "Envoyer les journaux à Sentry Logs"
+
+#: src/Form/ConfigForm.php:98
+msgid ""
+"Besides the errors sent as issues, send the logs of Omeka to the product "
+"\"Logs\" of Sentry."
+msgstr ""
+"En plus des erreurs envoyées comme tickets, envoyer les journaux d’Omeka au "
+"produit « Logs » de Sentry."
+
+#: src/Form/ConfigForm.php:108
+msgid "Minimum priority of the logs to send to Sentry Logs"
+msgstr "Priorité minimale des journaux à envoyer à Sentry Logs"
+
+#: src/Form/ConfigForm.php:112
+msgid "Notice"
+msgstr "Avis"
+
+#: src/Form/ConfigForm.php:114
+msgid "Debug"
+msgstr "Débogage"
+
+#: src/Form/ConfigForm.php:125
+msgid "Rate of the errors to send"
+msgstr "Taux des erreurs à envoyer"
+
+#: src/Form/ConfigForm.php:126
+msgid ""
+"From 0 to 1 (all errors, default). A lower rate keeps the quota of Sentry on "
+"a busy site. It applies to the server and to the browser."
+msgstr ""
+"De 0 à 1 (toutes les erreurs, par défaut). Un taux plus faible préserve le "
+"quota de Sentry sur un site très fréquenté. Il s’applique au serveur et au "
+"navigateur."
+
+#: src/Form/ConfigForm.php:139
+msgid "Performance: rate of the server requests to measure"
+msgstr "Performance : taux des requêtes du serveur à mesurer"
+
+#: src/Form/ConfigForm.php:140
+msgid ""
+"From 0 (disabled) to 1 (all requests). Each measured request counts in the "
+"quota of Sentry."
+msgstr ""
+"De 0 (désactivé) à 1 (toutes les requêtes). Chaque requête mesurée compte "
+"dans le quota de Sentry."
+
+#: src/Form/ConfigForm.php:153
+msgid "Profiling: rate of the measured requests to profile"
+msgstr "Profilage : taux des requêtes mesurées à profiler"
+
+#: src/Form/ConfigForm.php:155
+msgid ""
+"From 0 (disabled) to 1 (all measured requests). The rate is relative to the "
+"one of the performance."
+msgstr ""
+"De 0 (désactivé) à 1 (toutes les requêtes mesurées). Le taux est relatif à "
+"celui de la performance."
+
+#: src/Form/ConfigForm.php:156
+msgid ""
+"The php extension Excimer, required for profiling, is not available on this "
+"server."
+msgstr ""
+"L’extension php Excimer, nécessaire au profilage, n’est pas disponible sur "
+"ce serveur."
+
+#: src/Form/ConfigForm.php:169
+msgid "Exceptions to ignore"
+msgstr "Exceptions à ignorer"
+
+#: src/Form/ConfigForm.php:170
+msgid ""
+"One class by line. Their subclasses are ignored too. By default, the \"not "
+"found\" exceptions are ignored."
+msgstr ""
+"Une classe par ligne. Leurs sous-classes sont aussi ignorées. Par défaut, "
+"les exceptions « non trouvé » sont ignorées."
+
+#: src/Form/ConfigForm.php:181
+msgid "Monitor the front-end with javascript"
+msgstr "Surveiller l’interface utilisateur avec javaScript"
+
+#: src/Form/ConfigForm.php:182
 msgid "Inject the Sentry javascript to monitor the browser side."
 msgstr "Injecter le javaScript de Sentry pour surveiller le navigateur."
 
-#: src/Form/ConfigForm.php:75
+#: src/Form/ConfigForm.php:192
 msgid "Sentry dsn for javascript"
 msgstr "Dsn Sentry pour javaScript"
 
-#: src/Form/ConfigForm.php:76
+#: src/Form/ConfigForm.php:193
 msgid "Leave empty to reuse the main dsn."
 msgstr "Laisser vide pour réutiliser le dsn principal."
+
+#: src/Form/ConfigForm.php:203
+msgid "Url of the Sentry javascript sdk or loader script"
+msgstr "Injecter le javascript de Sentry pour surveiller le navigateur"
+
+#: src/Form/ConfigForm.php:204
+msgid ""
+"For example the loader script of the project on sentry.io. Leave empty to "
+"use the file config."
+msgstr ""
+"Par exemple, le script de chargement du projet sur sentry.io. Laisser vide "
+"pour utiliser le fichier de configuration."
+
+#: src/Form/ConfigForm.php:214
+msgid "Performance: rate of the page loads to measure"
+msgstr "Performance : taux des chargements de page à mesurer"
+
+#: src/Form/ConfigForm.php:215
+msgid ""
+"From 0 (disabled) to 1 (all pages). Requires a sdk with tracing (option "
+"Performance of the loader script)."
+msgstr ""
+"De 0 (désactivé) à 1 (toutes les pages). Nécessite un sdk avec le traçage "
+"(option Performance du script de chargement)."
+
+#: src/Form/ConfigForm.php:228
+msgid "Replay: rate of the sessions to record"
+msgstr "Replay : taux des sessions à enregistrer"
+
+#: src/Form/ConfigForm.php:229
+msgid ""
+"From 0 (disabled) to 1 (all sessions). Requires a sdk with replay (option "
+"Session Replay of the loader script). Check the privacy rules before "
+"enabling it."
+msgstr ""
+"De 0 (désactivé) à 1 (toutes les sessions). Nécessite un sdk avec le replay "
+"(option Session Replay du script de chargement). Vérifiez les règles de "
+"confidentialité avant de l’activer."
+
+#: src/Form/ConfigForm.php:242
+msgid "Replay: rate of the sessions to record when an error occurs"
+msgstr "Replay : taux des sessions à enregistrer quand une erreur survient"
+
+#: src/Form/ConfigForm.php:243
+msgid "From 0 (disabled) to 1 (all sessions with an error)."
+msgstr "De 0 (désactivé) à 1 (toutes les sessions avec une erreur)."
+
+#: src/Form/ConfigForm.php:256
+msgid "Browser errors to ignore"
+msgstr "Erreurs du navigateur à ignorer"
+
+#: src/Form/ConfigForm.php:257
+msgid ""
+"One message by line, or a part of it. By default, the common noise of the "
+"browsers is ignored."
+msgstr ""
+"Un message par ligne, ou une partie. Par défaut, le bruit habituel des "
+"navigateurs est ignoré."
+
+#: src/Form/ConfigForm.php:268
+msgid "Scripts to ignore in the browser"
+msgstr "Scripts à ignorer dans le navigateur"
+
+#: src/Form/ConfigForm.php:269
+msgid ""
+"One url by line, or a part of it. The errors of these scripts are ignored. "
+"By default, the extensions of the browsers are ignored."
+msgstr ""
+"Une url par ligne, ou une partie. Les erreurs de ces scripts sont ignorées. "
+"Par défaut, les extensions des navigateurs sont ignorées."

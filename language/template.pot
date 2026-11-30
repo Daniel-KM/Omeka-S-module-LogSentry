@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 00:00+0000\n"
+"POT-Creation-Date: 2026-11-30 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,35 +70,190 @@ msgid ""
 msgstr ""
 
 #: src/Form/ConfigForm.php:42
-msgid "Disable Sentry logging"
+msgid "Release"
 msgstr ""
 
 #: src/Form/ConfigForm.php:43
-msgid "Keep the module installed but send nothing to Sentry."
+msgid ""
+"Version of the application, used to know when an error appeared. Default is "
+"\"omeka-s@\" and the version of Omeka."
 msgstr ""
 
 #: src/Form/ConfigForm.php:53
-msgid "Attach the error handler listener"
+msgid "Disable Sentry logging"
 msgstr ""
 
 #: src/Form/ConfigForm.php:54
+msgid "Keep the module installed but send nothing to Sentry."
+msgstr ""
+
+#: src/Form/ConfigForm.php:64
+msgid "Attach the error handler listener"
+msgstr ""
+
+#: src/Form/ConfigForm.php:65
 msgid ""
 "Attach the Sentry error handler listener during bootstrap, to catch more "
 "errors."
 msgstr ""
 
-#: src/Form/ConfigForm.php:64
-msgid "Monitor the front-end with javascript"
-msgstr ""
-
-#: src/Form/ConfigForm.php:65
-msgid "Inject the Sentry javascript to monitor the browser side."
-msgstr ""
-
 #: src/Form/ConfigForm.php:75
-msgid "Sentry dsn for javascript"
+msgid "Send the deprecation notices of php"
 msgstr ""
 
 #: src/Form/ConfigForm.php:76
+msgid "They are useful to prepare an upgrade of php, but they may be numerous."
+msgstr ""
+
+#: src/Form/ConfigForm.php:86
+msgid "Send personal data"
+msgstr ""
+
+#: src/Form/ConfigForm.php:87
+msgid ""
+"Send the ip address, the cookies and the user of the requests. Check the "
+"privacy rules before enabling it."
+msgstr ""
+
+#: src/Form/ConfigForm.php:97
+msgid "Send the logs to Sentry Logs"
+msgstr ""
+
+#: src/Form/ConfigForm.php:98
+msgid ""
+"Besides the errors sent as issues, send the logs of Omeka to the product "
+"\"Logs\" of Sentry."
+msgstr ""
+
+#: src/Form/ConfigForm.php:108
+msgid "Minimum priority of the logs to send to Sentry Logs"
+msgstr ""
+
+#: src/Form/ConfigForm.php:112
+msgid "Notice"
+msgstr ""
+
+#: src/Form/ConfigForm.php:114
+msgid "Debug"
+msgstr ""
+
+#: src/Form/ConfigForm.php:125
+msgid "Rate of the errors to send"
+msgstr ""
+
+#: src/Form/ConfigForm.php:126
+msgid ""
+"From 0 to 1 (all errors, default). A lower rate keeps the quota of Sentry on "
+"a busy site. It applies to the server and to the browser."
+msgstr ""
+
+#: src/Form/ConfigForm.php:139
+msgid "Performance: rate of the server requests to measure"
+msgstr ""
+
+#: src/Form/ConfigForm.php:140
+msgid ""
+"From 0 (disabled) to 1 (all requests). Each measured request counts in the "
+"quota of Sentry."
+msgstr ""
+
+#: src/Form/ConfigForm.php:153
+msgid "Profiling: rate of the measured requests to profile"
+msgstr ""
+
+#: src/Form/ConfigForm.php:155
+msgid ""
+"From 0 (disabled) to 1 (all measured requests). The rate is relative to the "
+"one of the performance."
+msgstr ""
+
+#: src/Form/ConfigForm.php:156
+msgid ""
+"The php extension Excimer, required for profiling, is not available on this "
+"server."
+msgstr ""
+
+#: src/Form/ConfigForm.php:169
+msgid "Exceptions to ignore"
+msgstr ""
+
+#: src/Form/ConfigForm.php:170
+msgid ""
+"One class by line. Their subclasses are ignored too. By default, the \"not "
+"found\" exceptions are ignored."
+msgstr ""
+
+#: src/Form/ConfigForm.php:181
+msgid "Monitor the front-end with javascript"
+msgstr ""
+
+#: src/Form/ConfigForm.php:182
+msgid "Inject the Sentry javascript to monitor the browser side."
+msgstr ""
+
+#: src/Form/ConfigForm.php:192
+msgid "Sentry dsn for javascript"
+msgstr ""
+
+#: src/Form/ConfigForm.php:193
 msgid "Leave empty to reuse the main dsn."
+msgstr ""
+
+#: src/Form/ConfigForm.php:203
+msgid "Url of the Sentry javascript sdk or loader script"
+msgstr ""
+
+#: src/Form/ConfigForm.php:204
+msgid ""
+"For example the loader script of the project on sentry.io. Leave empty to "
+"use the file config."
+msgstr ""
+
+#: src/Form/ConfigForm.php:214
+msgid "Performance: rate of the page loads to measure"
+msgstr ""
+
+#: src/Form/ConfigForm.php:215
+msgid ""
+"From 0 (disabled) to 1 (all pages). Requires a sdk with tracing (option "
+"Performance of the loader script)."
+msgstr ""
+
+#: src/Form/ConfigForm.php:228
+msgid "Replay: rate of the sessions to record"
+msgstr ""
+
+#: src/Form/ConfigForm.php:229
+msgid ""
+"From 0 (disabled) to 1 (all sessions). Requires a sdk with replay (option "
+"Session Replay of the loader script). Check the privacy rules before "
+"enabling it."
+msgstr ""
+
+#: src/Form/ConfigForm.php:242
+msgid "Replay: rate of the sessions to record when an error occurs"
+msgstr ""
+
+#: src/Form/ConfigForm.php:243
+msgid "From 0 (disabled) to 1 (all sessions with an error)."
+msgstr ""
+
+#: src/Form/ConfigForm.php:256
+msgid "Browser errors to ignore"
+msgstr ""
+
+#: src/Form/ConfigForm.php:257
+msgid ""
+"One message by line, or a part of it. By default, the common noise of the "
+"browsers is ignored."
+msgstr ""
+
+#: src/Form/ConfigForm.php:268
+msgid "Scripts to ignore in the browser"
+msgstr ""
+
+#: src/Form/ConfigForm.php:269
+msgid ""
+"One url by line, or a part of it. The errors of these scripts are ignored. "
+"By default, the extensions of the browsers are ignored."
 msgstr ""
