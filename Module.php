@@ -177,6 +177,12 @@ class Module extends AbstractModule
             $errorHandlerListener->attach($application->getEventManager());
         }
 
+        if ($this->sampleRate($settings->get('logsentry_traces_sample_rate'))
+            || !empty($config['sentry']['options']['traces_sample_rate'])
+        ) {
+            (new Mvc\TracingListener())->attach($event->getApplication()->getEventManager());
+        }
+
         // Inject the front-end monitoring from the settings. When it is set in
         // the file config instead, the Facile module injects it itself, so skip
         // here to avoid a double injection.
@@ -207,6 +213,19 @@ class Module extends AbstractModule
             $options['environment'] = $environment;
         }
 
+        // Performance and replay stay disabled unless a rate is set, even when
+        // the loader script enables them.
+        foreach ([
+            'tracesSampleRate' => 'logsentry_js_traces_sample_rate',
+            'replaysSessionSampleRate' => 'logsentry_js_replays_session_sample_rate',
+            'replaysOnErrorSampleRate' => 'logsentry_js_replays_on_error_sample_rate',
+        ] as $option => $setting) {
+            $rate = $this->sampleRate($settings->get($setting));
+            if ($rate > 0 || !isset($options[$option])) {
+                $options[$option] = $rate;
+            }
+        }
+
         /** @var \Laminas\View\Helper\HeadScript $headScript */
         $headScript = $services->get('ViewHelperManager')->get('HeadScript');
         $init = sprintf('Sentry.init(%s);', json_encode($options, JSON_THROW_ON_ERROR));
@@ -226,5 +245,13 @@ class Module extends AbstractModule
         }
         $headScript->appendFile($scriptSrc, 'text/javascript', $attributes);
         $headScript->appendScript($init);
+    }
+
+    /**
+     * Get a sample rate between 0 and 1.
+     */
+    protected function sampleRate($value): float
+    {
+        return max(0.0, min(1.0, (float) $value));
     }
 }

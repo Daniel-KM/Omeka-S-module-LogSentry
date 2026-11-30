@@ -58,6 +58,20 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_traces_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Performance: rate of the server requests to measure', // @translate
+                    'info' => 'From 0 (disabled) to 1 (all requests). Each measured request counts in the quota of Sentry.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_traces_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_ignore_exceptions',
                 'type' => CommonElement\ArrayTextarea::class,
                 'options' => [
@@ -100,6 +114,48 @@ class ConfigForm extends Form
                 ],
                 'attributes' => [
                     'id' => 'logsentry_js_script_src',
+                ],
+            ])
+            ->add([
+                'name' => 'logsentry_js_traces_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Performance: rate of the page loads to measure', // @translate
+                    'info' => 'From 0 (disabled) to 1 (all pages). Requires a sdk with tracing (option Performance of the loader script).', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_traces_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
+                ],
+            ])
+            ->add([
+                'name' => 'logsentry_js_replays_session_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Replay: rate of the sessions to record', // @translate
+                    'info' => 'From 0 (disabled) to 1 (all sessions). Requires a sdk with replay (option Session Replay of the loader script). Check the privacy rules before enabling it.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_replays_session_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
+                ],
+            ])
+            ->add([
+                'name' => 'logsentry_js_replays_on_error_sample_rate',
+                'type' => CommonElement\OptionalNumber::class,
+                'options' => [
+                    'label' => 'Replay: rate of the sessions to record when an error occurs', // @translate
+                    'info' => 'From 0 (disabled) to 1 (all sessions with an error).', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_js_replays_on_error_sample_rate',
+                    'min' => 0,
+                    'max' => 1,
+                    'step' => 0.01,
                 ],
             ])
         ;

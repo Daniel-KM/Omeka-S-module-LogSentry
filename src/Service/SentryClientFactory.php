@@ -54,6 +54,11 @@ class SentryClientFactory implements FactoryInterface
             $clientOptions['environment'] = $environment;
         }
 
+        $tracesSampleRate = max(0.0, min(1.0, (float) $settings->get('logsentry_traces_sample_rate')));
+        if ($tracesSampleRate > 0) {
+            $clientOptions['traces_sample_rate'] = $tracesSampleRate;
+        }
+
         $ignored = $settings->get(
             'logsentry_ignore_exceptions',
             $config['logsentry']['config']['logsentry_ignore_exceptions'] ?? []
