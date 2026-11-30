@@ -56,6 +56,7 @@ return [
             'logsentry_disable_module' => false,
             'logsentry_attach_listener' => false,
             'logsentry_send_default_pii' => false,
+            'logsentry_capture_deprecations' => false,
             'logsentry_enable_logs' => false,
             'logsentry_logs_priority' => \Laminas\Log\Logger::WARN,
             'logsentry_js_inject_script' => false,

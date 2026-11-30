@@ -69,6 +69,17 @@ class ConfigForm extends Form
                 ],
             ])
             ->add([
+                'name' => 'logsentry_capture_deprecations',
+                'type' => Element\Checkbox::class,
+                'options' => [
+                    'label' => 'Send the deprecation notices of php', // @translate
+                    'info' => 'They are useful to prepare an upgrade of php, but they may be numerous.', // @translate
+                ],
+                'attributes' => [
+                    'id' => 'logsentry_capture_deprecations',
+                ],
+            ])
+            ->add([
                 'name' => 'logsentry_send_default_pii',
                 'type' => Element\Checkbox::class,
                 'options' => [

@@ -57,6 +57,12 @@ class SentryClientFactory implements FactoryInterface
         $release = trim((string) $settings->get('logsentry_release'));
         $clientOptions['release'] = $release ?: ($clientOptions['release'] ?? 'omeka-s@' . \Omeka\Module::VERSION);
 
+        // Else the deprecations of php are sent when error_reporting includes
+        // them, like E_ALL.
+        if (!isset($clientOptions['error_types']) && !$settings->get('logsentry_capture_deprecations')) {
+            $clientOptions['error_types'] = error_reporting() & ~E_DEPRECATED & ~E_USER_DEPRECATED;
+        }
+
         if ($settings->get('logsentry_send_default_pii')) {
             $clientOptions['send_default_pii'] = true;
         }
